@@ -49,7 +49,7 @@
    זה תקין בשלב הזה, וזה מוכיח שהפונקציה רצה.
 
 ## לא לעשות בשלב הזה
-- לא להגדיר LEAD_WEBHOOK_URL (תרחיש Make עוד לא נבנה)
+- לא להגדיר LEAD_WEBHOOK_URL ו-LEAD_WEBHOOK_SECRET (מוגדרים אחרי ייבוא ה-workflow ל-n8n)
 - לא להוסיף GTM או פיקסל (אין עדיין מזהים)
 - לא לשנות קוד בריפו בלי אישור
 - לא למחוק או לשנות רשומות DNS קיימות
@@ -61,7 +61,7 @@
 - כל שגיאה בלוג הפריסה
 
 ## פתוח להמשך (לא במשימה הזו)
-- תרחיש Make: Webhook ← Crm2Lead ← Google Sheets ← מייל מיידי, ואז להוסיף את LEAD_WEBHOOK_URL כ-Secret בפרויקט
+- workflow ב-n8n (automations/n8n): Webhook ← Crm2Lead + Google Sheets + מייל מיידי, ואז להוסיף LEAD_WEBHOOK_URL ו-LEAD_WEBHOOK_SECRET כ-Secrets בפרויקט
 - עמודי /accessibility ו-/privacy (הקישורים כבר בדף ומחזירים כרגע 404)
 - GTM, פיקסל מטא ו-GA4
 - מיזוג הענף ל-main ועדכון Production branch

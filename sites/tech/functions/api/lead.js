@@ -1,6 +1,7 @@
 // Cloudflare Pages Function: POST /api/lead
 // Validates the audit form and forwards the lead to LEAD_WEBHOOK_URL
-// (a Make scenario that routes to Crm2Lead + Google Sheets + instant email).
+// (an n8n workflow that routes to Crm2Lead + Google Sheets + instant email).
+// Optional LEAD_WEBHOOK_SECRET is sent as X-Webhook-Secret so only this site can trigger it.
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json" } });
 
@@ -41,9 +42,12 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: false, error: "not_configured" }, 503);
   }
 
+  const headers = { "Content-Type": "application/json" };
+  if (env.LEAD_WEBHOOK_SECRET) headers["X-Webhook-Secret"] = env.LEAD_WEBHOOK_SECRET;
+
   const r = await fetch(env.LEAD_WEBHOOK_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(lead),
   });
   if (!r.ok) return json({ ok: false, error: "upstream" }, 502);

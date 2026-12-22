@@ -1,0 +1,399 @@
+{
+  "name": "SmarkeThink Tech - ניתוב לידים",
+  "nodes": [
+    {
+      "id": "e561e20f-bd07-4d0f-b4db-ddb62c634f10",
+      "name": "Webhook - ליד מהדף",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "3fe52104-449c-4e46-85de-c945fa88182e",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "smarkethink-tech-lead",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "98dc2c89-5db8-4790-a3b1-eccf6ff4d219",
+      "name": "בדיקת סוד",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "f7ba6061-b9b1-445f-8bd8-708539da9ef7",
+              "leftValue": "={{ $json.headers['x-webhook-secret'] }}",
+              "rightValue": "REPLACE_WITH_LEAD_WEBHOOK_SECRET",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "14bca608-1653-4253-b343-00dc34779f57",
+      "name": "401 - לא מורשה",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        480
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":false,\"error\":\"unauthorized\"}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "5c5a1a2e-5048-4019-b173-33b0860a7351",
+      "name": "נרמול ליד",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        200
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "470349a8-dafe-40af-84f6-2dff1aa76170",
+              "name": "name",
+              "value": "={{ $json.body.name || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "af941943-49eb-4307-b0f5-6a2d4689873c",
+              "name": "phone",
+              "value": "={{ $json.body.phone || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c0d412aa-6bda-4a1d-b9e2-c8a05ece1c6e",
+              "name": "email",
+              "value": "={{ $json.body.email || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "98e3ffa3-c32e-48e9-b5ea-c820a1c4d0eb",
+              "name": "company",
+              "value": "={{ $json.body.company || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "57694214-2e75-42d5-8979-285d50134bdb",
+              "name": "has_marketing_manager",
+              "value": "={{ $json.body.has_marketing_manager || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "62155b44-ca15-4346-9136-e416b45aec17",
+              "name": "utm_source",
+              "value": "={{ $json.body.utm_source || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1f53f4fa-4e07-445c-b8ff-1489b7458086",
+              "name": "utm_medium",
+              "value": "={{ $json.body.utm_medium || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "07d3d5fd-0eeb-45b7-96ac-e66cc19d4a54",
+              "name": "utm_campaign",
+              "value": "={{ $json.body.utm_campaign || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "35f8c8df-4300-4f84-9d26-24cca8592c8a",
+              "name": "utm_content",
+              "value": "={{ $json.body.utm_content || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "651d6171-d14b-4038-b7c3-58dda8d9464b",
+              "name": "gclid",
+              "value": "={{ $json.body.gclid || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "fa794867-e2ab-4b19-a0ad-316a1cc1ae96",
+              "name": "fbclid",
+              "value": "={{ $json.body.fbclid || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f0454013-80a6-4124-9c7f-b75188cb80a6",
+              "name": "page",
+              "value": "={{ $json.body.page || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "7e5b59a5-409b-47c1-b791-96ad1c18812d",
+              "name": "source",
+              "value": "={{ $json.body.source || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "53206ae2-efc6-4c47-894e-2388eacda6ac",
+              "name": "submitted_at",
+              "value": "={{ $json.body.submitted_at || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "de3b0ca8-7e45-4bb2-93be-609db80ed3ed",
+              "name": "received_at_il",
+              "value": "={{ $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy HH:mm') }}",
+              "type": "string"
+            },
+            {
+              "id": "e54effa6-d973-4e8b-a92c-877d4728e8fc",
+              "name": "status",
+              "value": "חדש",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "c4b21880-7f80-460e-be24-c6e0da8f1105",
+      "name": "200 - התקבל",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"ok\":true}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "6b5c55b1-d134-49e8-8c0e-31d4ea00ea88",
+      "name": "Google Sheets - שורה חדשה",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        900,
+        40
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REPLACE_WITH_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6a3920a4-479a-4135-a45d-6ae828213bf7",
+      "name": "Crm2Lead - יצירת ליד",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "REPLACE_WITH_CRM2LEAD_ENDPOINT",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $json.name }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.phone }}"
+            },
+            {
+              "name": "email",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "name": "company",
+              "value": "={{ $json.company }}"
+            },
+            {
+              "name": "notes",
+              "value": "=מנהל שיווק: {{ $json.has_marketing_manager }} | מקור: {{ $json.utm_source || 'ישיר' }} / {{ $json.utm_campaign }}"
+            },
+            {
+              "name": "source",
+              "value": "tech.smarkethink.co.il"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "1ec61731-b94f-4f0e-8a77-77f637388360",
+      "name": "Gmail - התראה מיידית",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        900,
+        360
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "sendTo": "REPLACE_WITH_NOTIFY_EMAIL",
+        "subject": "=ליד חדש לאבחון - {{ $json.name }} ({{ $json.company || 'ללא שם עסק' }})",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\"><h2 style=\"margin:0 0 12px\">ליד חדש מ-tech.smarkethink.co.il</h2><table cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><td><b>שם</b></td><td>{{ $json.name }}</td></tr><tr><td><b>טלפון</b></td><td><a href=\"tel:{{ $json.phone }}\">{{ $json.phone }}</a></td></tr><tr><td><b>אימייל</b></td><td>{{ $json.email }}</td></tr><tr><td><b>עסק</b></td><td>{{ $json.company }}</td></tr><tr><td><b>מנהל שיווק</b></td><td>{{ $json.has_marketing_manager }}</td></tr><tr><td><b>מקור</b></td><td>{{ $json.utm_source }} / {{ $json.utm_medium }} / {{ $json.utm_campaign }}</td></tr><tr><td><b>התקבל</b></td><td>{{ $json.received_at_il }}</td></tr></table><p style=\"margin-top:16px\">יעד: לחזור תוך שעה בשעות העבודה ולתאם אבחון.</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    },
+    {
+      "id": "392bbaa3-6eec-4968-8987-5e0ef542350b",
+      "name": "Gmail - אישור לליד (כבוי)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        900,
+        520
+      ],
+      "disabled": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "sendTo": "={{ $json.email }}",
+        "subject": "קיבלנו את הפנייה שלך - SmarkeThink",
+        "emailType": "html",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\"><p>היי {{ $json.name }},</p><p>קיבלנו את הפנייה לאבחון מערך השיווק הטכנולוגי. נחזור אליך בהקדם לתיאום.</p><p>בינתיים, אם יש משהו שבוער (טופס שלא עובד, לידים שלא מגיעים) - אפשר לציין את זה בתשובה למייל הזה.</p><p>צוות SmarkeThink</p></div>",
+        "options": {
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - ליד מהדף": {
+      "main": [
+        [
+          {
+            "node": "בדיקת סוד",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "בדיקת סוד": {
+      "main": [
+        [
+          {
+            "node": "נרמול ליד",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "401 - לא מורשה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "נרמול ליד": {
+      "main": [
+        [
+          {
+            "node": "200 - התקבל",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "200 - התקבל": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - שורה חדשה",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Crm2Lead - יצירת ליד",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail - התראה מיידית",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Gmail - אישור לליד (כבוי)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jerusalem",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "tags": []
+}
