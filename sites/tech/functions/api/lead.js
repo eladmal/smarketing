@@ -14,6 +14,7 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ ok: false, error: "bad_request" }, 400);
   }
+  if (!body || typeof body !== "object") return json({ ok: false, error: "bad_request" }, 400);
 
   // Honeypot: bots fill the hidden "website" field. Pretend success.
   if (clip(body.website)) return json({ ok: true });
@@ -45,11 +46,18 @@ export async function onRequestPost({ request, env }) {
   const headers = { "Content-Type": "application/json" };
   if (env.LEAD_WEBHOOK_SECRET) headers["X-Webhook-Secret"] = env.LEAD_WEBHOOK_SECRET;
 
-  const r = await fetch(env.LEAD_WEBHOOK_URL, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(lead),
-  });
+  let r;
+  try {
+    r = await fetch(env.LEAD_WEBHOOK_URL, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(lead),
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch {
+    // n8n unreachable, bad URL or timeout: return JSON instead of a Cloudflare error page.
+    return json({ ok: false, error: "upstream" }, 502);
+  }
   if (!r.ok) return json({ ok: false, error: "upstream" }, 502);
   return json({ ok: true });
 }

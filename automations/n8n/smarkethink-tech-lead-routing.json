@@ -227,7 +227,10 @@
           "matchingColumns": [],
           "schema": []
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW",
+          "useAppend": true
+        }
       }
     },
     {
@@ -292,7 +295,7 @@
         "sendTo": "REPLACE_WITH_NOTIFY_EMAIL",
         "subject": "=ליד חדש לאבחון - {{ $json.name }} ({{ $json.company || 'ללא שם עסק' }})",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\"><h2 style=\"margin:0 0 12px\">ליד חדש מ-tech.smarkethink.co.il</h2><table cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><td><b>שם</b></td><td>{{ $json.name }}</td></tr><tr><td><b>טלפון</b></td><td><a href=\"tel:{{ $json.phone }}\">{{ $json.phone }}</a></td></tr><tr><td><b>אימייל</b></td><td>{{ $json.email }}</td></tr><tr><td><b>עסק</b></td><td>{{ $json.company }}</td></tr><tr><td><b>מנהל שיווק</b></td><td>{{ $json.has_marketing_manager }}</td></tr><tr><td><b>מקור</b></td><td>{{ $json.utm_source }} / {{ $json.utm_medium }} / {{ $json.utm_campaign }}</td></tr><tr><td><b>התקבל</b></td><td>{{ $json.received_at_il }}</td></tr></table><p style=\"margin-top:16px\">יעד: לחזור תוך שעה בשעות העבודה ולתאם אבחון.</p></div>",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\"><h2 style=\"margin:0 0 12px\">ליד חדש מ-tech.smarkethink.co.il</h2><table cellpadding=\"6\" style=\"border-collapse:collapse\"><tr><td><b>שם</b></td><td>{{ $json.name.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}</td></tr><tr><td><b>טלפון</b></td><td><a href=\"tel:{{ $json.phone.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}\">{{ $json.phone.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}</a></td></tr><tr><td><b>אימייל</b></td><td>{{ $json.email.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}</td></tr><tr><td><b>עסק</b></td><td>{{ $json.company.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}</td></tr><tr><td><b>מנהל שיווק</b></td><td>{{ $json.has_marketing_manager.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}</td></tr><tr><td><b>מקור</b></td><td>{{ $json.utm_source.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }} / {{ $json.utm_medium.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }} / {{ $json.utm_campaign.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }}</td></tr><tr><td><b>התקבל</b></td><td>{{ $json.received_at_il }}</td></tr></table><p style=\"margin-top:16px\">יעד: לחזור תוך שעה בשעות העבודה ולתאם אבחון.</p></div>",
         "options": {
           "appendAttribution": false
         }
@@ -313,7 +316,7 @@
         "sendTo": "={{ $json.email }}",
         "subject": "קיבלנו את הפנייה שלך - SmarkeThink",
         "emailType": "html",
-        "message": "=<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\"><p>היי {{ $json.name }},</p><p>קיבלנו את הפנייה לאבחון מערך השיווק הטכנולוגי. נחזור אליך בהקדם לתיאום.</p><p>בינתיים, אם יש משהו שבוער (טופס שלא עובד, לידים שלא מגיעים) - אפשר לציין את זה בתשובה למייל הזה.</p><p>צוות SmarkeThink</p></div>",
+        "message": "=<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6\"><p>היי {{ $json.name.replace(/[&<>\"]/g, c => '&#' + c.charCodeAt(0) + ';') }},</p><p>קיבלנו את הפנייה לאבחון מערך השיווק הטכנולוגי. נחזור אליך בהקדם לתיאום.</p><p>בינתיים, אם יש משהו שבוער (טופס שלא עובד, לידים שלא מגיעים) - אפשר לציין את זה בתשובה למייל הזה.</p><p>צוות SmarkeThink</p></div>",
         "options": {
           "appendAttribution": false
         }

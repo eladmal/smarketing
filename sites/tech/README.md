@@ -11,7 +11,7 @@
 1. Workers & Pages ← Create ← Pages ← Connect to Git ← הריפו `eladmal/smarketing`
 2. Production branch: הענף שמחזיק את הקבצים (בהמשך `main`)
 3. Framework preset: None · Build command: ריק · **Root directory: `sites/tech`** · Build output: `.`
-4. Settings ← Variables and Secrets ← להוסיף `LEAD_WEBHOOK_URL` (סוג Secret) = כתובת ה-webhook של תרחיש Make
+4. Settings ← Variables and Secrets ← להוסיף `LEAD_WEBHOOK_URL` (סוג Secret) = ה-Production URL של ה-webhook ב-n8n
 5. Custom domains ← `tech.smarkethink.co.il` (ה-DNS ב-Cloudflare, אז רשומת ה-CNAME נוצרת אוטומטית)
 
 ## ניתוב לידים (n8n)

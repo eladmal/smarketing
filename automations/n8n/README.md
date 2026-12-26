@@ -16,7 +16,9 @@
       └ Gmail - אישור לליד (כבוי כברירת מחדל)
 ```
 
-כל אחד משלושת היעדים מוגדר "continue on error": אם אחד נופל, השניים האחרים עדיין רצים, והליד לא הולך לאיבוד.
+כל אחד משלושת היעדים מוגדר "continue on error": אם אחד נופל, השניים האחרים עדיין רצים.
+
+חשוב לדעת: הדף מקבל תשובת הצלחה לפני השמירה ביעדים, וריצה שיעד שלה נכשל עדיין מסומנת ב-n8n כ-Success. אם חסרה שורה בגיליון או ליד ב-CRM, פותחים את הריצה ב-Executions, שם נמצאים פרטי הליד והשגיאה.
 
 ## הקמה
 
@@ -37,11 +39,11 @@ name | phone | email | company | has_marketing_manager | utm_source | utm_medium
 ```
 
 4. מעתיקים את ה-**Production URL** מ-node ה-Webhook.
-5. ב-Cloudflare Pages ← הפרויקט `smarkethink-tech` ← Settings ← Variables and Secrets, מוסיפים שני Secrets:
+5. בודקים עם ה-Test URL (ראו "בדיקה"), ואז מפעילים את ה-workflow (Active). חייבים להפעיל לפני שלב 6: כשה-workflow כבוי ה-Production URL מחזיר 404 והטופס מציג שגיאה. n8n לא יפעיל אותו בלי חיבורי Google Sheets ו-Gmail; כתובת Crm2Lead אפשר להשלים אחר כך.
+6. ב-Cloudflare Pages ← הפרויקט `smarkethink-tech` ← Settings ← Variables and Secrets, מוסיפים שני Secrets:
    - `LEAD_WEBHOOK_URL` = ה-Production URL מ-n8n
    - `LEAD_WEBHOOK_SECRET` = אותה מחרוזת מ"בדיקת סוד"
    ואז Redeploy כדי שהמשתנים ייכנסו.
-6. מפעילים את ה-workflow (Active) רק אחרי בדיקה.
 
 ## בדיקה
 
@@ -58,6 +60,12 @@ curl -X POST "<TEST_URL>" \
 בלי הכותרת או עם סוד שגוי: `401`.
 
 אחרי ההפעלה - ליד בדיקה אמיתי דרך הטופס ב-tech.smarkethink.co.il.
+
+בדיקה מקומית שהטופס, הפונקציה, ה-workflow וכותרות הגיליון תואמים (בלי רשת ובלי חשבונות):
+
+```
+node --test automations/n8n/lead-contract.test.mjs
+```
 
 ## אישור אוטומטי לליד
 
