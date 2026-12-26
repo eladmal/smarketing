@@ -2,23 +2,26 @@
 
 שלוש הידיעות אמיתיות ונאספו ב-26/12/2026 מהמקורות של ה-workflow. את הנוסח כתב Claude בזמן בניית ה-workflow, לפי אותם כללי כתיבה, ולא בקריאה חיה ל-API מתוך n8n. המבנה, הקישורים והמייל הופקו בהרצה של ה-workflow עצמו.
 
-נושא המייל: `טיוטה לערוץ - 26/12/2026 - Google Ads מפנה קמפיינים חדשים ל-Performance Max`
+נושא המייל: `מה זז בשיווק - טיוטה - 26/12/2026 - Google Ads מפנה קמפיינים חדשים ל-Performance Max`
 
 ```
-*החדשות של היום | 26/12/2026*
+*מה זז בשיווק | 26/12/2026*
 
 *Google Ads מפנה קמפיינים חדשים ל-Performance Max*
 Google עדכנה את עמודי העזרה שלה, ומי שפותח קמפיין חדש מופנה עכשיו ל-Performance Max במקום לקמפיין חכם (Smart). קמפיינים חכמים קיימים ממשיכים לעבוד, ולא פורסם מועד שבו חייבים להעביר אותם.
-אם יש לכם קמפיין חכם פעיל, אין צורך למהר. לפני שפותחים קמפיין חדש כדאי להכין מראש תמונות, טקסטים והגדרות, כי ב-Performance Max יש יותר מה למלא.
-Search Engine Land: https://searchengineland.com/google-ads-replaces-smart-campaigns-with-performance-max-for-new-campaigns-504952
+למה זה חשוב: מי שהתרגל לקמפיין חכם פשוט יקבל בקמפיין הבא יותר הגדרות, יותר דרישות לקריאייטיב ודוחות אחרים.
+מה עושים: לפני שפותחים קמפיין חדש מכינים מראש תמונות וטקסטים. קמפיין חכם פעיל אפשר להשאיר כמו שהוא.
+מקור: https://searchengineland.com/google-ads-replaces-smart-campaigns-with-performance-max-for-new-campaigns-504952
 
 *אפשר לשנות תקציב ב-Google Ads מתוך Gemini*
 לפי Google, אפליקציית Gemini יכולה להשהות קמפיינים, להפעיל אותם מחדש ולשנות תקציב יומי בחשבונות שעומדים בתנאים. לפני כל שינוי Gemini מציג מה עומד לקרות ומבקש אישור, וכרגע זה עובד באנגלית בלבד ועם חשבון Google פרטי.
-כדאי לבדוק למי יש הרשאת עריכה בחשבון הפרסום שלכם, כי ההרשאות ב-Gemini זהות להרשאות ב-Google Ads.
-Search Engine Journal: https://www.searchenginejournal.com/gemini-app-can-change-google-ads-daily-budgets-google-says/602887/
+למה זה חשוב: ההרשאות ב-Gemini זהות להרשאות ב-Google Ads, כך שמי שיכול לערוך קמפיינים בחשבון יוכל לעשות את זה גם משם.
+מה עושים: נכנסים ל-Access and security בחשבון הפרסום ובודקים למי יש הרשאת עריכה.
+מקור: https://www.searchenginejournal.com/gemini-app-can-change-google-ads-daily-budgets-google-says/602887/
 
 *קליפורניה: זכות לנציג אנושי בשירות הלקוחות*
 ב-1 בינואר 2027 ייכנס לתוקף בקליפורניה חוק שנותן ללקוחות זכות להגיע לנציג אנושי. גם בניו יורק רוצים לטפל במצב שבו לקוח נתקע בלופ של מענה אוטומטי.
-זו הזדמנות לבדוק את הבוט שלכם: האם לקוח שרוצה לדבר עם אדם מצליח להגיע אליו, ותוך כמה צעדים.
-CX Today: https://cxtoday.com/californias-new-ai-rules-put-cx-leaders-on-notice
+למה זה חשוב: גם עסק שלא פועל בקליפורניה מקבל כאן תזכורת: לקוח שלא מצליח להגיע לאדם הוא חור במסע הלקוח.
+מה עושים: פונים לבוט שלכם כמו לקוח, מבקשים נציג וסופרים כמה צעדים זה לוקח.
+מקור: https://cxtoday.com/californias-new-ai-rules-put-cx-leaders-on-notice
 ```
