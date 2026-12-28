@@ -7,7 +7,7 @@
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        0,
+        -220,
         300
       ],
       "parameters": {
@@ -19,6 +19,36 @@
             }
           ]
         }
+      }
+    },
+    {
+      "id": "9cca5ab0-c918-512e-aa9e-eac937eda8f2",
+      "name": "הגדרות",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6edd377d-33ae-550d-ba45-7cdd013678f6",
+              "name": "notifyEmail",
+              "value": "REPLACE_WITH_NOTIFY_EMAIL",
+              "type": "string"
+            },
+            {
+              "id": "d5357998-2b45-5fe2-ab37-9282ef95758c",
+              "name": "channelId",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
       }
     },
     {
@@ -161,20 +191,191 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// מרכיב את הפוסט ואת מייל האישור. הקישורים מגיעים מה-RSS ולא מ-Claude, כדי שלא יהיה קישור מומצא.\nconst CHANNEL_NAME = 'מה זז בשיווק';\nconst MAX_STORIES = 3;\n\nconst { candidates, failedSources } = $('סינון ונרמול').first().json;\nconst today = $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy');\nconst escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst oneLine = (s) => String(s || '').replace(/\\*/g, '').replace(/\\s+/g, ' ').trim();\n\nlet stories = [];\nlet problem = '';\n\nif (failedSources.length === $('מקורות').all().length) {\n  problem = 'אף אחד מהמקורות לא החזיר כתבות. כדאי לבדוק את החיבור של n8n לאינטרנט ואת הכתובות ב\"מקורות\".';\n}\n\nif (candidates.length) {\n  const response = $input.first().json;\n  if (response.error) {\n    problem = `הפנייה ל-Claude נכשלה: ${[response.error.message, response.error.description].filter(Boolean).join(' - ') || JSON.stringify(response.error)}`;\n  } else if (response.stop_reason !== 'end_turn') {\n    problem = `Claude לא השלים את הטיוטה (${response.stop_reason || 'תשובה לא צפויה'}).`;\n  } else {\n    try {\n      const text = response.content.filter((b) => b.type === 'text').pop().text;\n      const used = new Set();\n      for (const pick of JSON.parse(text).stories) {\n        const item = candidates.find((c) => c.id === pick.id);\n        if (!item || used.has(item.id) || stories.length >= MAX_STORIES) continue;\n        used.add(item.id);\n        stories.push({ item, title: oneLine(pick.title), body: oneLine(pick.body), why: oneLine(pick.why), action: oneLine(pick.action) });\n      }\n    } catch (e) {\n      problem = 'התשובה של Claude לא הייתה בפורמט הצפוי.';\n    }\n  }\n}\n\nconst footer = failedSources.length\n  ? `<p style=\"color:#a33\">לא התקבלו כתבות מ: ${escape(failedSources.join(', '))}</p>` : '';\nconst wrap = (inner) => `<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6;text-align:right\">${inner}${footer}</div>`;\n\nif (!stories.length) {\n  return [{\n    json: {\n      subject: problem ? `תקלה בהכנת הטיוטה לערוץ - ${today}` : `אין היום ידיעה מתאימה לערוץ - ${today}`,\n      html: wrap(`<p>${escape(problem || 'לא נמצאו ידיעות חדשות שמתאימות לערוץ.')}</p>`),\n      post: '',\n      sent: [],\n    },\n  }];\n}\n\nconst post = [\n  `*${CHANNEL_NAME} | ${today}*`,\n  ...stories.map((s) => `*${s.title}*\\n${s.body}\\nלמה זה חשוב: ${s.why}\\nמה עושים: ${s.action}\\nמקור: ${s.item.url}`),\n].join('\\n\\n');\n\nconst checks = stories.map((s) => `<li><a href=\"${escape(s.item.url)}\">${escape(s.item.title)}</a> (${escape(s.item.source)})</li>`).join('');\n\nreturn [{\n  json: {\n    subject: `${CHANNEL_NAME} - טיוטה - ${today} - ${stories[0].title}`,\n    html: wrap(`<h2 style=\"margin:0 0 12px\">טיוטה לאישור</h2>\n<div style=\"white-space:pre-wrap;background:#f4f4f4;border-radius:8px;padding:16px\">${escape(post)}</div>\n<p><b>לפני הפרסום:</b> לפתוח את המקורות ולוודא שהפרטים נכונים.</p><ul>${checks}</ul>\n<p><b>לפרסום:</b> להעתיק את הטקסט מהמסגרת, לפתוח את הערוץ בווטסאפ, להדביק ולשלוח.</p>`),\n    post,\n    sent: stories.map((s) => ({ url: s.item.url, title: s.item.title })),\n  },\n}];"
+        "jsCode": "// מרכיב את הפוסט ואת מייל האישור. הקישורים מגיעים מה-RSS ולא מ-Claude, כדי שלא יהיה קישור מומצא.\nconst CHANNEL_NAME = 'מה זז בשיווק';\nconst MAX_STORIES = 3;\n\nconst { candidates, failedSources } = $('סינון ונרמול').first().json;\nconst today = $now.setZone('Asia/Jerusalem').toFormat('dd/MM/yyyy');\nconst escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst channelId = String($('הגדרות').first().json.channelId || '').trim();\nconst oneLine = (s) => String(s || '').replace(/\\*/g, '').replace(/\\s+/g, ' ').trim();\n\nlet stories = [];\nlet problem = '';\n\nif (failedSources.length === $('מקורות').all().length) {\n  problem = 'אף אחד מהמקורות לא החזיר כתבות. כדאי לבדוק את החיבור של n8n לאינטרנט ואת הכתובות ב\"מקורות\".';\n}\n\nif (candidates.length) {\n  const response = $input.first().json;\n  if (response.error) {\n    problem = `הפנייה ל-Claude נכשלה: ${[response.error.message, response.error.description].filter(Boolean).join(' - ') || JSON.stringify(response.error)}`;\n  } else if (response.stop_reason !== 'end_turn') {\n    problem = `Claude לא השלים את הטיוטה (${response.stop_reason || 'תשובה לא צפויה'}).`;\n  } else {\n    try {\n      const text = response.content.filter((b) => b.type === 'text').pop().text;\n      const used = new Set();\n      for (const pick of JSON.parse(text).stories) {\n        const item = candidates.find((c) => c.id === pick.id);\n        if (!item || used.has(item.id) || stories.length >= MAX_STORIES) continue;\n        used.add(item.id);\n        stories.push({ item, title: oneLine(pick.title), body: oneLine(pick.body), why: oneLine(pick.why), action: oneLine(pick.action) });\n      }\n    } catch (e) {\n      problem = 'התשובה של Claude לא הייתה בפורמט הצפוי.';\n    }\n  }\n}\n\nconst footer = failedSources.length\n  ? `<p style=\"color:#a33\">לא התקבלו כתבות מ: ${escape(failedSources.join(', '))}</p>` : '';\nconst wrap = (inner) => `<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6;text-align:right\">${inner}${footer}</div>`;\n\nif (!stories.length) {\n  return [{\n    json: {\n      subject: problem ? `תקלה בהכנת הטיוטה לערוץ - ${today}` : `אין היום ידיעה מתאימה לערוץ - ${today}`,\n      html: wrap(`<p>${escape(problem || 'לא נמצאו ידיעות חדשות שמתאימות לערוץ.')}</p>`),\n      post: '',\n      askApproval: false,\n      sent: [],\n    },\n  }];\n}\n\nconst post = [\n  `*${CHANNEL_NAME} | ${today}*`,\n  ...stories.map((s) => `*${s.title}*\\n${s.body}\\nלמה זה חשוב: ${s.why}\\nמה עושים: ${s.action}\\nמקור: ${s.item.url}`),\n].join('\\n\\n');\n\nconst checks = stories.map((s) => `<li><a href=\"${escape(s.item.url)}\">${escape(s.item.title)}</a> (${escape(s.item.source)})</li>`).join('');\n\n// ה-node של האישור מקבל טקסט פשוט בלבד. התו בתחילת כל שורה מיישר אותה מימין לשמאל.\nconst approvalText = [\n  'לפני האישור: לפתוח את הקישורים ולוודא שהפרטים נכונים.',\n  'לחיצה על \"לפרסם בערוץ\" מפרסמת מיד את הטקסט הזה:',\n  '',\n  post,\n  ...(failedSources.length ? ['', `לא התקבלו כתבות מ: ${failedSources.join(', ')}`] : []),\n].join('\\n').split('\\n').map((line) => (line ? `\\u202B${line}` : line)).join('\\n');\n\nreturn [{\n  json: {\n    // כשיש מזהה ערוץ נשלח מייל עם כפתורי אישור. בלי מזהה נשלחת טיוטה להעתקה ידנית.\n    askApproval: Boolean(channelId),\n    approvalText,\n    subject: `${CHANNEL_NAME} - טיוטה - ${today} - ${stories[0].title}`,\n    html: wrap(`<h2 style=\"margin:0 0 12px\">טיוטה לאישור</h2>\n<div style=\"white-space:pre-wrap;background:#f4f4f4;border-radius:8px;padding:16px\">${escape(post)}</div>\n<p><b>לפני הפרסום:</b> לפתוח את המקורות ולוודא שהפרטים נכונים.</p><ul>${checks}</ul>\n<p><b>לפרסום:</b> להעתיק את הטקסט מהמסגרת, לפתוח את הערוץ בווטסאפ, להדביק ולשלוח.</p>`),\n    post,\n    sent: stories.map((s) => ({ url: s.item.url, title: s.item.title })),\n  },\n}];"
       }
     },
     {
-      "id": "c23b352a-66c9-5fe9-9d50-9ef82c8f3d9d",
-      "name": "Gmail - טיוטה לאישור",
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
+      "id": "999bbe43-4238-51c9-b3ae-a70d2d8085c9",
+      "name": "לבקש אישור?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
       "position": [
         1760,
         300
       ],
       "parameters": {
-        "sendTo": "REPLACE_WITH_NOTIFY_EMAIL",
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "d3fffff7-8533-5f96-91ba-6e351dc3ebba",
+              "leftValue": "={{ $json.askApproval }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e9974b39-4d1a-54c6-bd0f-a75a0c11961b",
+      "name": "Gmail - אישור לפרסום",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1980,
+        160
+      ],
+      "webhookId": "94f39e45-bf8c-5abb-98e5-dae45d39e20a",
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('הגדרות').first().json.notifyEmail }}",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.approvalText }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "לפרסם בערוץ",
+            "disapproveLabel": "לא לפרסם"
+          }
+        },
+        "options": {
+          "appendAttribution": false,
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 12,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "319bcaa7-121c-5b07-af49-c38e6fd4bdcd",
+      "name": "אושר?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "b63fed7b-2f04-59f1-94a4-27e3550d6589",
+              "leftValue": "={{ $json.data?.approved === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4a10f43a-b7c2-5f9d-823a-48f1ee4365a6",
+      "name": "Whapi - פרסום בערוץ",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        60
+      ],
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "method": "POST",
+        "url": "https://gate.whapi.cloud/messages/text",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ to: $('הגדרות').first().json.channelId.trim(), body: $('הרכבת טיוטה').first().json.post }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      }
+    },
+    {
+      "id": "4e8ba794-0670-53be-b14d-30788039253d",
+      "name": "הפוסט עלה?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        60
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c31e81f6-70f5-5ee9-b0c2-c1afdeac627a",
+              "leftValue": "={{ !$json.error && $json.sent !== false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "e14b6211-50d8-57e6-a4bc-36738414e17d",
+      "name": "הודעת תקלה בפרסום",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
+        200
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// הפוסט אושר אבל השליחה לערוץ נכשלה. לא מנסים שוב לבד, כדי שלא יעלה פוסט כפול.\nconst result = $input.first().json;\nconst { post } = $('הרכבת טיוטה').first().json;\nconst escape = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst reason = [result.error?.message, result.error?.description].filter(Boolean).join(' - ')\n  || JSON.stringify(result.error || result).slice(0, 500);\n\nreturn [{\n  json: {\n    subject: 'הפוסט אושר אבל לא עלה לערוץ',\n    html: `<div dir=\"rtl\" style=\"font-family:Arial,sans-serif;font-size:15px;line-height:1.6;text-align:right\"><p>השליחה לערוץ נכשלה: ${escape(reason)}</p>\n<p>כדאי לבדוק בערוץ שהפוסט באמת לא עלה, ואז להעתיק ולפרסם ידנית:</p>\n<div style=\"white-space:pre-wrap;background:#f4f4f4;border-radius:8px;padding:16px\">${escape(post)}</div></div>`,\n  },\n}];"
+      }
+    },
+    {
+      "id": "49b90137-ffbb-59c0-b3d3-88d86c70d167",
+      "name": "Gmail - טיוטה או הודעה",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3080,
+        440
+      ],
+      "webhookId": "23461efe-a51a-5e17-9178-0b82182cf60d",
+      "parameters": {
+        "sendTo": "={{ $('הגדרות').first().json.notifyEmail }}",
         "subject": "={{ $json.subject }}",
         "emailType": "html",
         "message": "={{ $json.html }}",
@@ -189,17 +390,28 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1980,
+        3300,
         300
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// נשמר רק אחרי שהמייל יצא. ההיסטוריה נשמרת רק בהרצות של workflow פעיל, לא בהרצת בדיקה ידנית.\nconst KEEP_DAYS = 60;\n\nconst memory = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst sent = $('הרכבת טיוטה').first().json.sent.map((s) => ({ ...s, at: now }));\n\nmemory.sent = [...(memory.sent || []), ...sent].filter((s) => now - s.at < KEEP_DAYS * 86400e3);\n\nreturn [{ json: { saved: sent.length, total: memory.sent.length } }];"
+        "jsCode": "// נשמר אחרי שהטיוטה טופלה (נשלחה, אושרה, נדחתה או שפג הזמן), כדי שאותה ידיעה לא תחזור.\n// ההיסטוריה נשמרת רק בהרצות של workflow פעיל, לא בהרצת בדיקה ידנית.\nconst KEEP_DAYS = 60;\n\nconst memory = $getWorkflowStaticData('global');\nconst now = Date.now();\nconst sent = $('הרכבת טיוטה').first().json.sent.map((s) => ({ ...s, at: now }));\n\nmemory.sent = [...(memory.sent || []), ...sent].filter((s) => now - s.at < KEEP_DAYS * 86400e3);\n\nreturn [{ json: { saved: sent.length, total: memory.sent.length } }];"
       }
     }
   ],
   "connections": {
     "כל בוקר ב-07:30": {
+      "main": [
+        [
+          {
+            "node": "הגדרות",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הגדרות": {
       "main": [
         [
           {
@@ -287,14 +499,101 @@
       "main": [
         [
           {
-            "node": "Gmail - טיוטה לאישור",
+            "node": "לבקש אישור?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Gmail - טיוטה לאישור": {
+    "לבקש אישור?": {
+      "main": [
+        [
+          {
+            "node": "Gmail - אישור לפרסום",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail - טיוטה או הודעה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - אישור לפרסום": {
+      "main": [
+        [
+          {
+            "node": "אושר?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "אושר?": {
+      "main": [
+        [
+          {
+            "node": "Whapi - פרסום בערוץ",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "שמירת היסטוריה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Whapi - פרסום בערוץ": {
+      "main": [
+        [
+          {
+            "node": "הפוסט עלה?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הפוסט עלה?": {
+      "main": [
+        [
+          {
+            "node": "שמירת היסטוריה",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "הודעת תקלה בפרסום",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "הודעת תקלה בפרסום": {
+      "main": [
+        [
+          {
+            "node": "Gmail - טיוטה או הודעה",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - טיוטה או הודעה": {
       "main": [
         [
           {
